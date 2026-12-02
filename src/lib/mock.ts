@@ -4,6 +4,7 @@
 // are invented; this file never runs in production.
 
 import type { AuthMe, Listing, ListingDetail, ListingsPage, Me, Participation, Portfolio, Sold, Subscription, Transfer } from "./types";
+import { investorLoansMock } from "./investorLoansMock";
 
 type Status = "approved" | "waiting" | "questionnaire" | "preview" | "wall";
 const STATUS = (process.env.NEXT_PUBLIC_API_MOCK_STATUS as Status | undefined) ?? "approved";
@@ -157,6 +158,10 @@ export async function mockRequest<T>(path: string, opts: RequestInit = {}): Prom
   if (route === "/capital/questionnaire" && method === "POST") return out({ id: "q-2", version: 2, answers: {}, basis: "entity_assets", investing_as: "family_office", state_of_residence: "NJ", submitted_at: iso(now), outcome: "pending", review_notes: null });
   if (route === "/capital/entities" && method === "POST") return out({ id: `ent-${Date.now()}`, name: "New entity", kind: "llc", state: null, accreditation_basis: null, status: "active", is_default: false });
   if (!cleared()) gateError();
+  if (route.startsWith("/capital/loans")) {
+    if (STATUS === "preview") throw Object.assign(new Error("Assigned loans require an investor member account."), { status: 403 });
+    return out(investorLoansMock(path));
+  }
   if (route === "/capital/listings") return out(page());
   const m = route.match(/^\/capital\/listings\/([^/]+)$/);
   if (m) return out(detail(m[1]));
