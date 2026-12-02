@@ -23,6 +23,7 @@ const TABS = [
   { href: "/sold", label: "Sold and repaid" },
   { href: "/secondary", label: "Secondary" },
   { href: "/portfolio", label: "Portfolio" },
+  { href: "/loans", label: "My loans" },
 ];
 
 function Brand() {
@@ -83,7 +84,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="w-[min(1440px,calc(100%-40px))] mx-auto flex items-stretch gap-7 flex-wrap">
           <Brand />
           <nav aria-label="Member portal" className="flex gap-1 mr-auto flex-wrap">
-            {TABS.map((t) => {
+            {TABS.filter(t => t.href !== "/loans" || !preview).map((t) => {
               const on = pathname === t.href || pathname.startsWith(`${t.href}/`);
               const href = cleared ? t.href : "/";
               return (

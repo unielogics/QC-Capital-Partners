@@ -67,10 +67,10 @@ export async function api<T>(path: string, opts: RequestInit & { authToken?: str
   return unwrap<T>(res);
 }
 
-export async function apiBlob(path: string, opts: { authToken?: string } = {}): Promise<Blob> {
-  if (MOCK) return new Blob([await mockRequest<string>(path, { method: "GET" })], { type: "text/csv" });
-  const res = await fetch(`${apiBase}${path}`, { cache: "no-store", headers: opts.authToken ? { Authorization: `Bearer ${opts.authToken}` } : {} });
-  if (!res.ok) throw new ApiError(res.status, `Request failed (${res.status})`, null);
+export async function apiBlob(path: string, opts: { authToken?: string; signal?: AbortSignal } = {}): Promise<Blob> {
+  if (MOCK) return new Blob([await mockRequest<string>(path, { method: "GET" })], { type: path.includes("/documents/") || path.split("?")[0].endsWith("/report.pdf") ? "application/pdf" : "text/csv" });
+  const res = await fetch(`${apiBase}${path}`, { cache: "no-store", signal: opts.signal, headers: opts.authToken ? { Authorization: `Bearer ${opts.authToken}` } : {} });
+  if (!res.ok) return unwrap<never>(res);
   return res.blob();
 }
 

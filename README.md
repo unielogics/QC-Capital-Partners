@@ -22,6 +22,36 @@ pnpm dev                     # http://localhost:3004
 NEXT_PUBLIC_API_MOCK=1 pnpm dev   # sample data, no backend
 ```
 
+## Assigned investor loans
+
+**My loans** (`/loans`) uses the existing marketplace login. A real capital
+partner must have an approved membership, have completed the waiting period,
+and receive an explicit assignment to a funded loan from a super admin.
+Marketplace subscriptions and participations do not create loan access.
+Operator preview cannot open these investor records. The backend checks the
+membership and active assignment on every loan, document and report request.
+
+Each assigned loan opens a view-only workspace with status, balances,
+repayment schedule, borrower payment history, noncash credits and charges.
+Multiple investors can be assigned to the same loan. They see the same
+whole-loan ledger; personal participation balances and returns remain in
+**Portfolio**.
+
+Documents are limited to files linked to that exact loan and its retained
+accepted terms, executed agreements, schedules and payment receipts.
+Sharing a borrower document bucket does not expose its other files or later
+uploads automatically. Staff can link an existing bucket file or upload a
+new file directly to the loan. Document requests are authenticated and
+logged; signed storage links expire after 60 seconds.
+
+**Download report** saves an authenticated PDF containing the financial loan
+summary. Optional inclusive activity dates filter payment, credit and late
+fee activity; either date may be omitted, and blank dates include all
+activity through report generation. Future dates and reversed ranges are
+rejected. Balances always reflect the report generation date, independently
+of the selected activity dates. The download creates no public share link
+and sends no email.
+
 ## Deploy
 
 AWS Amplify SSR, like the funding, audit and rep apps, one Clerk instance
