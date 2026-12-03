@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ListingCard, daysLabel } from "@/components/ListingCard";
 import { gateFromError } from "@/lib/api";
-import { compact, day, LIEN, months, pct, STATUS } from "@/lib/format";
+import { compact, day, LIEN, months, offeringLabel, offeringStatus, pct } from "@/lib/format";
 import { useApiQuery } from "@/lib/hooks";
 import { VERTICAL_CLASS, type ListingsPage } from "@/lib/types";
 import { useMe } from "@/lib/useMe";
@@ -129,10 +129,10 @@ function Marketplace() {
                 <thead><tr><th>Loan</th><th>Industry</th><th>Program</th><th>Lien</th><th>State</th><th className="align-end">Rate</th><th className="align-end">Term</th><th className="align-end">LTV</th><th className="align-end">Minimum</th><th className="align-end">Remaining</th><th>Status</th></tr></thead>
                 <tbody>
                   {items.map((l) => {
-                    const [sl, sc] = STATUS[l.status] ?? [l.status, "tag tag-neutral"];
+                    const [sl, sc] = offeringStatus(l);
                     return (
                       <tr key={l.id} onClick={() => router.push(`/marketplace/${l.ref}`)} className="cursor-pointer">
-                        <td><div className="grid"><Link href={`/marketplace/${l.ref}`}>{l.name}</Link><span className="num text-xs font-normal text-mutedFg">{l.ref} · {l.place}</span></div></td>
+                        <td><div className="grid"><Link href={`/marketplace/${l.ref}`}>{l.name}</Link><span className="num text-xs font-normal text-mutedFg">{l.ref} · {l.place}</span><span className="text-xs text-mutedFg">{offeringLabel(l)}</span></div></td>
                         <td><span className={VERTICAL_CLASS[l.vertical]}><span className="tag tag-accent">{l.vertical_label}</span></span></td>
                         <td>{l.program_label}</td><td>{LIEN[l.lien_position]}</td><td>{l.state}</td>
                         <td className="align-end">{pct(l.note_rate_pct)}</td><td className="align-end">{months(l.term_months)}</td><td className="align-end">{pct(l.ltv_pct, 0)}</td>
