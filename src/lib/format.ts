@@ -26,6 +26,15 @@ export const pct = (v: string | number | null | undefined, digits = 2): string =
 
 export const months = (v: number | null | undefined): string => (v == null ? "—" : `${v} mo`);
 
+export const offeringLabel = (listing: { offering_type?: string }) => listing.offering_type === "resale" ? "Resale" : "Initial funding";
+export function listingDaysLabel(listing: { status: string; days_left: number | null; funding_review_required?: boolean }): string {
+  if (listing.funding_review_required) return "Funding review required";
+  if (listing.status === "fully_subscribed") return "Fully subscribed";
+  if (listing.status === "funded") return "Funded";
+  if (listing.days_left == null) return "";
+  return listing.status === "closing" ? `Closes in ${listing.days_left} days` : `${listing.days_left} days left`;
+}
+
 export const day = (v: string | null | undefined): string => {
   if (!v) return "—";
   const d = v.length <= 10 ? new Date(`${v}T12:00:00`) : new Date(v);
@@ -42,6 +51,8 @@ export const STATUS: Record<string, [string, string]> = {
   repaid: ["Repaid", "tag tag-success"],
   workout: ["In workout", "tag tag-danger"],
 };
+export const offeringStatus = (listing: { status: string; funding_review_required?: boolean }): [string, string] =>
+  listing.funding_review_required ? ["Funding review required", "tag tag-warning"] : STATUS[listing.status] ?? [listing.status, "tag tag-neutral"];
 export const OUTCOME: Record<string, [string, string]> = {
   performing: ["Performing", "tag tag-accent"],
   repaid_in_full: ["Repaid in full", "tag tag-success"],

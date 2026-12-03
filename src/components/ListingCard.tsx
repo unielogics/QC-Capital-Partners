@@ -1,22 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { compact, FREQ, LIEN, months, pct, STATUS } from "@/lib/format";
+import { compact, FREQ, LIEN, listingDaysLabel, months, offeringLabel, offeringStatus, pct } from "@/lib/format";
 import { VERTICAL_CLASS, type Listing } from "@/lib/types";
 
-export function daysLabel(l: Listing): string {
-  if (l.status === "fully_subscribed") return "Funded";
-  if (l.days_left == null) return "";
-  return l.status === "closing" ? `Closes in ${l.days_left} days` : `${l.days_left} days left`;
-}
+export const daysLabel = listingDaysLabel;
 
 export function ListingCard({ listing: l }: { listing: Listing }) {
-  const [statusLabel, statusCls] = STATUS[l.status] ?? [l.status, "tag tag-neutral"];
+  const [statusLabel, statusCls] = offeringStatus(l);
   return (
     <article className={`${VERTICAL_CLASS[l.vertical]} flex`}>
       <div className="program-card flex-1 gap-3.5 p-5">
         <div className="flex justify-between gap-2 items-start">
-          <div className="flex gap-1.5 flex-wrap"><span className="tag tag-accent">{l.vertical_label}</span><span className="tag tag-outline">{l.program_label}</span></div>
+          <div className="flex gap-1.5 flex-wrap"><span className="tag tag-accent">{l.vertical_label}</span><span className="tag tag-outline">{l.program_label}</span><span className="tag tag-neutral">{offeringLabel(l)}</span></div>
           <span className={`${statusCls} flex-none`}>{statusLabel}</span>
         </div>
         <div>

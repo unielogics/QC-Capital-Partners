@@ -11,7 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, gateFromError } from "@/lib/api";
-import { compact, FREQ, LIEN, months, pct, STATUS, SUB_STATUS, usd } from "@/lib/format";
+import { compact, FREQ, LIEN, months, offeringLabel, offeringStatus, pct, SUB_STATUS, usd } from "@/lib/format";
 import { useApiQuery } from "@/lib/hooks";
 import { VERTICAL_CLASS, type ListingDetail, type ListingFinancials, type Subscription } from "@/lib/types";
 import { useMe, useToken } from "@/lib/useMe";
@@ -147,7 +147,7 @@ function OfferingDetail({ account }: { account: ReturnType<typeof useMe> }) {
   const remaining = Number(l?.remaining_amount ?? 0);
   const min = Number(l?.minimum_investment ?? 0);
   const amtOk = !!l && amt >= min && amt <= remaining;
-  const canSubmit = !!l && l.can_subscribe && !preview && amtOk && ack1 && ack2 && !busy;
+  const canSubmit = !!l && l.can_subscribe && !l.funding_review_required && !preview && amtOk && ack1 && ack2 && !busy;
 
   const openDoc = async (docId: string) => {
     if (!l) return;
@@ -175,14 +175,14 @@ function OfferingDetail({ account }: { account: ReturnType<typeof useMe> }) {
     }
   };
 
-  const [statusLabel, statusCls] = l ? STATUS[l.status] ?? [l.status, "tag tag-neutral"] : ["", ""];
+  const [statusLabel, statusCls] = l ? offeringStatus(l) : ["", ""];
 
   return (
     <div className="fixed inset-0 z-[100] flex p-0 sm:p-5" style={{ background: "color-mix(in srgb, var(--color-neutral-900) 45%, transparent)", backdropFilter: "blur(3px)" }} onClick={() => router.push("/marketplace")}>
       <div className={`${l ? VERTICAL_CLASS[l.vertical] : ""} flex-1 min-w-0 max-w-[1440px] mx-auto flex flex-col bg-bg rounded-none sm:rounded-lg elev-lg overflow-hidden`} role="dialog" aria-modal="true" aria-label={l?.name ?? "Offering"} onClick={(e) => e.stopPropagation()}>
         <header className="flex-none bg-surface border-t-[3px] border-t-accent-600 border-b border-divider px-7 py-5 flex justify-between gap-5 items-start">
           <div className="grid gap-2.5 min-w-0">
-            {l ? <div className="flex gap-1.5 flex-wrap"><span className="tag tag-accent">{l.vertical_label}</span><span className="tag tag-outline">{l.program_label}</span><span className="tag tag-outline">{LIEN[l.lien_position]} lien</span><span className={statusCls}>{statusLabel}</span></div> : null}
+            {l ? <div className="flex gap-1.5 flex-wrap"><span className="tag tag-accent">{l.vertical_label}</span><span className="tag tag-outline">{l.program_label}</span><span className="tag tag-neutral">{offeringLabel(l)}</span><span className="tag tag-outline">{LIEN[l.lien_position]} lien</span><span className={statusCls}>{statusLabel}</span></div> : null}
             <h2 className="text-h2 m-0">{l?.name ?? (isLoading ? "Loading…" : "Offering not found")}</h2>
             {l ? <span className="text-sm text-mutedFg">{l.place}{l.collateral_type ? ` · ${l.collateral_type}` : ""} · <span className="num">{l.ref}</span></span> : null}
           </div>
@@ -277,8 +277,8 @@ function OfferingDetail({ account }: { account: ReturnType<typeof useMe> }) {
                     <div className="notice" style={{ borderLeftColor: "var(--color-success)" }}><span><strong className="text-ink">Subscription documents sent.</strong> Your allocation of {usd(reserved.amount)} is held while you sign and fund. The countersigned agreement and wiring instructions follow by email.</span></div>
                   ) : preview ? (
                     <div className="notice"><span>Operator preview. Members subscribe from this panel; this login cannot.</span></div>
-                  ) : !l.can_subscribe ? (
-                    <div className="notice"><span>{l.status === "fully_subscribed" ? "This loan is fully subscribed. Members who hold it may list participations for transfer under Secondary." : "This offering is not open to subscribe."}</span></div>
+                  ) : !l.can_subscribe || l.funding_review_required ? (
+                    <div className="notice"><span>{l.funding_review_required ? "Funding for this offering requires desk review. New subscriptions are unavailable while the funding record is reconciled." : l.status === "fully_subscribed" ? "This offering is fully subscribed. Allocation is reserved; loan funding is recorded separately." : l.status === "funded" && l.offering_type !== "resale" ? "Initial funding is complete. Any resale requires a separate reviewed offering." : "This offering is not open to subscribe."}</span></div>
                   ) : (
                     <form onSubmit={(e) => void reserve(e)} className="grid gap-3.5">
                       {me && me.entities.length > 1 ? (

@@ -20,6 +20,7 @@ export type Me = {
 export type Vertical = "real_estate" | "auto" | "business";
 export type ListingStatus = "open" | "closing" | "fully_subscribed" | "funded" | "repaid" | "workout";
 export type Listing = {
+  offering_type?: "initial_funding" | "resale"; funding_review_required?: boolean;
   id: string; ref: string; name: string; vertical: Vertical; vertical_label: string; program_label: string; city: string | null; state: string | null;
   place: string | null; collateral_type: string | null; lien_position: "first" | "second"; note_rate_pct: string | null; term_months: number | null;
   ltv_pct: string | null; ltv_kind: "ltv" | "ltc" | "cltv"; minimum_investment: string | null; loan_amount: string | null; offered_amount: string | null;
@@ -83,6 +84,7 @@ export type Participation = {
 };
 export type Portfolio = { stats: { invested: string; outstanding: string; interest_ytd: string; active: number }; holdings: Participation[]; entities: Entity[]; as_of: string };
 export type SoldRow = {
+  offering_type?: "initial_funding" | "resale";
   id: string; ref: string; name: string; vertical: Vertical; vertical_label: string; program_label: string; place: string | null; offered_amount: string | null;
   note_rate_pct: string | null; term_months: number | null; funded_at: string | null; repaid_at: string | null; hold_months: number | null; status: string; outcome: string | null;
 };
