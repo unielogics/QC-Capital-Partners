@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { UtilityAction } from "@/components/UtilityAction";
 import { loanReportDateError } from "@/lib/investorLoans";
 import { useInvestorLoanReport } from "@/lib/useInvestorLoanReport";
 
@@ -20,7 +21,7 @@ export function LoanReportDownload({ scope, loanId, reference, asOf, onDenied }:
     <form className="grid gap-3" onSubmit={submit}>
       <div className="flex gap-4 justify-between items-center flex-wrap">
         <div className="min-w-0"><h2 className="text-lg m-0">Financial report</h2><p className="text-sm text-mutedFg mt-1 mb-0" id={helpId}>Download a PDF of this loan’s balances, payment activity, credits and charges.</p></div>
-        <div className="flex gap-2 flex-wrap"><button type="submit" className="btn btn-secondary" disabled={report.pending || Boolean(error)} aria-describedby={helpId}>{report.pending ? "Preparing report…" : "Download report"}</button>{report.pending && <button type="button" className="btn btn-secondary" onClick={report.cancel}>Cancel download</button>}</div>
+        <div className="flex gap-2 flex-wrap"><UtilityAction type="submit" icon="download" label={report.pending ? "Preparing report…" : "Download report"} busy={report.pending} disabled={Boolean(error)} aria-describedby={helpId} />{report.pending && <button type="button" className="btn btn-secondary" onClick={report.cancel}>Cancel download</button>}</div>
       </div>
       <details>
         <summary className="text-sm cursor-pointer w-fit">Activity dates (optional)</summary>
