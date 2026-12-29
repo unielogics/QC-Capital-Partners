@@ -1,0 +1,100 @@
+.search, .mobileMenu { display: none; }
+
+/* Keep absolutely positioned screen reader descriptions inside their
+   scrolling table even on narrow desktop and landscape tablet layouts. */
+.content :global(.overflow-x-auto) { position: relative; max-width: 100%; overscroll-behavior-x: contain; }
+
+@media (max-width: 900px) {
+  .mobileContainer.mobileContainer, .content.content { width: calc(100% - 24px); min-width: 0; }
+  .content.content { padding-top: 20px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+  .content > section { min-width: 0; gap: 20px; }
+  .content :global(.grid) > *, .content :global(.field), .content :global(.overflow-x-auto) { min-width: 0; }
+  .content :global(.text-h1) { font-size: clamp(24px, 4vw, 28px); line-height: 1.15; }
+  .content :global(.text-h2) { font-size: clamp(22px, 3.5vw, 26px); line-height: 1.2; }
+  .content :global(.card), .content :global(.program-card) { min-width: 0; max-width: 100%; border-radius: 16px; }
+  .content :global(.card):not(:has(> table)), .content :global(.program-card) { padding: 16px; }
+  .content :global(.program-card) > :first-child { flex-wrap: wrap; }
+  .content :global(.tag) { max-width: 100%; white-space: normal; }
+  .content :global(.proof-bar) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding: 16px; border-radius: 16px; }
+  .content :global(.stat) { min-width: 0; }
+  .content :global(.stat-value) { font-size: clamp(22px, 4.8vw, 30px); overflow-wrap: anywhere; }
+  .content :global(.stat-label) { font-size: 12px; }
+  .content :global(.input) { min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; }
+  .content :global(.btn), .content :global(.seg-opt), .content :global(.industry-opt) { min-height: 44px; }
+  .content :global(.seg) { max-width: 100%; flex-wrap: wrap; }
+  .content :global(.seg-opt) { min-width: 0; overflow-wrap: anywhere; }
+  .content label:has(> input[type="checkbox"]) { min-height: 44px; }
+  .content input[type="range"] { min-height: 44px; }
+  .content :global(.program-specs) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .content :global(.program-spec) { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .content :global(.program-spec) dd { overflow-wrap: anywhere; }
+  .content :global(.industry-opt) { padding: 10px 12px; }
+  .headerRow.headerRow {
+    width: 100%;
+    height: 60px;
+    margin: 0;
+    padding: 8px 12px;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .headerRow .brand {
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .brand > span, .headerRow .navigation, .headerRow .desktopControl { display: none; }
+  .headerRow .controls { display: contents; }
+  .headerRow .console { flex-shrink: 0; max-width: 145px; }
+  .headerRow .console > button { min-height: 44px; max-width: 100%; padding-inline: 8px; gap: 5px; }
+  .headerRow:has(.searchOpen) > :not(.search), .headerRow:has(.searchOpen) .controls > * { visibility: hidden; }
+
+  .search { display: block; position: relative; flex: 1; min-width: 44px; }
+  .searchBox { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 10px 0 12px; border: 1px solid var(--color-divider); border-radius: 10px; background: var(--color-surface); color: var(--color-text-muted); }
+  .searchLabel { display: flex; flex: 1; align-self: stretch; align-items: center; gap: inherit; min-width: 0; cursor: text; }
+  .searchLabel > svg { flex: none; }
+  .searchBox input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 16px; box-shadow: none; }
+  .searchBox input::placeholder { color: var(--color-text-muted); opacity: 1; }
+  .searchBox:focus-within { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-100); }
+  .searchOpen .searchBox, .searchResults { position: fixed; left: 10px; right: 10px; z-index: 90; box-shadow: var(--shadow-md); }
+  .searchOpen .searchBox { top: 8px; }
+  .searchClear { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 6px; color: var(--color-text-muted); background: transparent; cursor: pointer; }
+  .searchClear:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+  .searchResults { top: 58px; max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--color-divider); border-radius: 10px; background: var(--color-surface); }
+  .searchHeading { padding: 8px 10px; font-size: 11px; font-weight: 700; color: var(--color-text-muted); }
+  .searchResult { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px; border: 0; border-radius: 6px; background: transparent; color: var(--color-text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .searchResult[aria-selected="true"], .searchResult:hover { background: var(--color-accent-100); }
+  .searchEmpty { padding: 16px 10px; font-size: 14px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+
+  .mobileMenu { display: block; flex: 0 0 44px; }
+  .menuTrigger { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-divider); border-radius: 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer; }
+  .menuTrigger:hover, .menuTrigger[aria-expanded="true"] { background: var(--color-surface-sunken); }
+  .menuPanel { position: fixed; top: 58px; right: 10px; width: min(360px, calc(100% - 20px)); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; padding: 10px; border: 1px solid var(--color-divider); border-radius: 12px; background: var(--color-surface); box-shadow: var(--shadow-lg); z-index: 91; }
+  .memberSummary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 6px 4px 12px; border-bottom: 1px solid var(--color-divider); }
+  .memberInitials { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--color-accent-100); color: var(--color-accent-800); font-size: 12px; font-weight: 700; }
+  .memberSummary > div { display: grid; flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+  .memberSummary > div > span { color: var(--color-text-muted); font-size: 12px; }
+  .menuPanel nav { padding-block: 6px; }
+  .menuPanel a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 10px; border-radius: 8px; color: var(--color-text); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .menuPanel a:hover, .menuPanel a[aria-current="page"] { background: var(--color-accent-100); }
+  .menuPanel a[aria-disabled="true"] { color: var(--color-text-muted); }
+  .lockedLabel { font-size: 11px; font-weight: 400; }
+  .menuAccount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--color-divider); }
+  .menuAccount > a { flex: 1; }
+  .menuAccount > button, .menuAccount :global(.cl-userButtonTrigger) { min-width: 44px; min-height: 44px; }
+  .menuTrigger:focus-visible, .menuPanel a:focus-visible, .searchClear:focus-visible, .searchResult:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+}
+
+@media (max-width: 430px) {
+  .headerRow.headerRow { gap: 5px; padding-inline: 8px; }
+  .searchBox { gap: 6px; padding-inline: 9px; }
+  .searchBox input::placeholder { font-size: 14px; }
+}
+@media (max-width: 359px) {
+  .headerRow.headerRow { gap: 3px; padding-inline: 4px; }
+  .headerRow .console { max-width: 128px; }
+  .headerRow .console > button { font-size: 12px; gap: 3px; padding-inline: 5px; }
+  .search:not(.searchOpen) .searchBox { gap: 3px; padding-inline: 4px; }
+  .searchBox input::placeholder { font-size: 12px; }
+}

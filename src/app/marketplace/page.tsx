@@ -116,7 +116,7 @@ function Marketplace() {
         <div className="grid gap-4 min-w-0">
           <div className="flex justify-between items-center gap-4 flex-wrap">
             <p className="m-0 text-sm text-mutedFg"><strong className="num text-ink">{isLoading ? "…" : items.length}</strong> {resultNoun} match your filters</p>
-            <div className="flex gap-3 items-center">
+            <div className="flex gap-3 items-center max-[900px]:flex-wrap max-[900px]:min-w-0 max-[900px]:max-w-full">
               <select className="input w-auto min-h-[38px] py-1.5" value={sort} onChange={(e) => setParam("sort", e.target.value === "newest" ? null : e.target.value)}>{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
               <div className="seg">{[["cards", "Cards"], ["table", "Table"]].map(([v, l]) => <label key={v} className="seg-opt"><input type="radio" name="view" className="sr-only" checked={view === v} onChange={() => setParam("view", v === "cards" ? null : v)} /><span>{l}</span></label>)}</div>
             </div>
