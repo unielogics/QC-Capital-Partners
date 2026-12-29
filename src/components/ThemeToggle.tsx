@@ -27,15 +27,19 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "dark" ? "dark" : "light");
+    const sync = () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    sync();
     setMounted(true);
+    // The mobile menu and desktop toolbar share the same saved appearance.
+    window.addEventListener("qc-theme-change", sync);
+    return () => window.removeEventListener("qc-theme-change", sync);
   }, []);
 
   function toggle() {
-    const next: Theme = theme === "dark" ? "light" : "dark";
+    const next: Theme = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
+    window.dispatchEvent(new Event("qc-theme-change"));
     try {
       localStorage.setItem("qc-theme", next);
     } catch {

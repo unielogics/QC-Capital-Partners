@@ -14,21 +14,17 @@ import { usePathname } from "next/navigation";
 import { SignedIn, UserButton } from "@clerk/nextjs";
 import { ConsoleSwitcher } from "@/components/ConsoleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NavigationSearch } from "@/components/NavigationSearch";
+import { MobileHeaderMenu } from "@/components/MobileHeaderMenu";
 import { INVESTING_AS, initials } from "@/lib/format";
 import { MOCK } from "@/lib/api";
 import { FUNDING_URL, useMe } from "@/lib/useMe";
+import { MEMBER_TABS } from "@/lib/navigation";
+import styles from "./Shell.module.css";
 
-const TABS = [
-  { href: "/marketplace", label: "Marketplace" },
-  { href: "/sold", label: "Sold and repaid" },
-  { href: "/secondary", label: "Secondary" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/loans", label: "My loans" },
-];
-
-function Brand() {
+function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-[11px] whitespace-nowrap font-extrabold tracking-[-0.03em] text-lg text-accent-600 no-underline py-3">
+    <Link href="/" aria-label="Go to Capital Partners home" className={`${compact ? styles.brand : ""} flex items-center gap-[11px] whitespace-nowrap font-extrabold tracking-[-0.03em] text-lg text-accent-600 no-underline py-3`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/qc-icon.svg" alt="Qualified Commercial" width={34} height={34} className="w-[34px] h-[34px] rounded-[11px]" />
       <span>Qualified Commercial</span>
@@ -81,10 +77,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-bg">
       <header className="sticky top-0 z-50 bg-surface border-b border-divider">
-        <div className="w-[min(1440px,calc(100%-40px))] mx-auto flex items-stretch gap-7 flex-wrap">
-          <Brand />
-          <nav aria-label="Member portal" className="flex gap-1 mr-auto flex-wrap">
-            {TABS.filter(t => t.href !== "/loans" || !preview).map((t) => {
+        <div className={`${styles.headerRow} w-[min(1440px,calc(100%-40px))] mx-auto flex items-stretch gap-7 flex-wrap`}>
+          <Brand compact />
+          <NavigationSearch cleared={cleared} preview={preview} />
+          <nav aria-label="Member portal" className={`${styles.navigation} flex gap-1 mr-auto flex-wrap`}>
+            {MEMBER_TABS.filter(t => t.href !== "/loans" || !preview).map((t) => {
               const on = pathname === t.href || pathname.startsWith(`${t.href}/`);
               const href = cleared ? t.href : "/";
               return (
@@ -95,32 +92,33 @@ export function Shell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
-          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3.5 py-2">
+          <div className={`${styles.controls} flex min-w-0 max-w-full flex-wrap items-center gap-3.5 py-2`}>
             {/* The same account across the operator consoles; the server says
                 which of them this login may enter. Members have only this one. */}
-            <ConsoleSwitcher consoles={consoles} current="capital" className="shrink-0" />
-            <span className={statusTag}>{me?.status_label ?? "Member"}</span>
-            <Link href="/account" className="flex items-center gap-2.5 no-underline text-ink" title="Your sign-in">
+            <ConsoleSwitcher consoles={consoles} current="capital" className={`${styles.console} shrink-0`} />
+            <span className={`${styles.desktopControl} ${statusTag}`}>{me?.status_label ?? "Member"}</span>
+            <Link href="/account" className={`${styles.desktopControl} flex items-center gap-2.5 no-underline text-ink`} title="Your sign-in">
               <span className="grid place-items-center w-[34px] h-[34px] rounded-full bg-accent-100 text-accent-800 text-xs font-bold">{initials(who)}</span>
               <span className="hidden sm:grid leading-[1.25]"><span className="text-sm font-semibold">{who}</span><span className="text-xs text-mutedFg">{role}</span></span>
             </Link>
-            <ThemeToggle />
-            {!MOCK ? <SignedIn><UserButton afterSignOutUrl="/sign-in" /></SignedIn> : null}
+            <ThemeToggle className={styles.desktopControl} />
+            {!MOCK ? <span className={styles.desktopControl}><SignedIn><UserButton afterSignOutUrl="/sign-in" /></SignedIn></span> : null}
+            <MobileHeaderMenu cleared={cleared} preview={preview} who={who} role={role} statusTag={statusTag} statusLabel={me?.status_label ?? "Member"} />
           </div>
         </div>
       </header>
       <div className="bg-sunken border-b border-divider">
-        <div className="w-[min(1440px,calc(100%-40px))] mx-auto py-2 flex gap-2 items-center text-xs text-mutedFg">
+        <div className={`${styles.mobileContainer} w-[min(1440px,calc(100%-40px))] mx-auto py-2 flex gap-2 items-center text-xs text-mutedFg`}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="flex-none"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
           <span>Confidential. Offerings are made under Rule 506(b) of Regulation D to approved accredited members only. Do not share or forward offering information.</span>
         </div>
       </div>
       {preview ? (
         <div className="bg-accent-100 border-b border-divider">
-          <div className="w-[min(1440px,calc(100%-40px))] mx-auto py-2 text-sm text-accent-800"><strong>Operator preview.</strong> You see what an approved member sees. Members subscribe; this login cannot.</div>
+          <div className={`${styles.mobileContainer} w-[min(1440px,calc(100%-40px))] mx-auto py-2 text-sm text-accent-800`}><strong>Operator preview.</strong> You see what an approved member sees. Members subscribe; this login cannot.</div>
         </div>
       ) : null}
-      <main className="w-[min(1440px,calc(100%-40px))] mx-auto pt-8 pb-20">{children}</main>
+      <main className={`${styles.content} w-[min(1440px,calc(100%-40px))] mx-auto pt-8 pb-20`}>{children}</main>
     </div>
   );
 }
