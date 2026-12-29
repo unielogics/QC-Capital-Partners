@@ -95,10 +95,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
-          <div className="flex items-center gap-3.5 py-2">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3.5 py-2">
             {/* The same account across the operator consoles; the server says
                 which of them this login may enter. Members have only this one. */}
-            <ConsoleSwitcher consoles={consoles} current="capital" />
+            <ConsoleSwitcher consoles={consoles} current="capital" className="shrink-0" />
             <span className={statusTag}>{me?.status_label ?? "Member"}</span>
             <Link href="/account" className="flex items-center gap-2.5 no-underline text-ink" title="Your sign-in">
               <span className="grid place-items-center w-[34px] h-[34px] rounded-full bg-accent-100 text-accent-800 text-xs font-bold">{initials(who)}</span>
