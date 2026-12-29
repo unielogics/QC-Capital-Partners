@@ -124,9 +124,9 @@ function Marketplace() {
           {!isLoading && items.length === 0 ? (
             <div className="card items-start p-8"><h3 className="text-xl m-0">No loans match these filters.</h3><p className="text-mutedFg m-0">Widen the rate, term or LTV range, or clear the program and collateral filters.</p><button type="button" className="btn btn-secondary" onClick={() => router.replace("/marketplace")}>Reset filters</button></div>
           ) : view === "table" ? (
-            <div className="card py-1 px-2 overflow-x-auto">
-              <table className="table">
-                <thead><tr><th>Loan</th><th>Industry</th><th>Program</th><th>Lien</th><th>State</th><th className="align-end">Rate</th><th className="align-end">Term</th><th className="align-end">LTV</th><th className="align-end">Minimum</th><th className="align-end">Remaining</th><th>Status</th></tr></thead>
+            <div className="card py-1 px-2 overflow-x-auto" role="region" aria-label="Marketplace offerings" tabIndex={0}>
+              <table className="table min-w-[68rem]">
+                <thead><tr><th className="min-w-[13rem]">Loan</th><th>Industry</th><th className="min-w-[7rem]">Program</th><th>Lien</th><th>State</th><th className="align-end">Rate</th><th className="align-end">Term</th><th className="align-end">LTV</th><th className="align-end">Minimum</th><th className="align-end">Remaining</th><th>Status</th></tr></thead>
                 <tbody>
                   {items.map((l) => {
                     const [sl, sc] = offeringStatus(l);
